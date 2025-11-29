@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FEDF-PS22 — Property Value Enhancer</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V11.5z" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Property Value Enhancer</h1>
+        <p class="tag">Practical, affordable upgrades for Indian middle-class homes</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="themeToggle" class="btn-ghost" title="Toggle dark mode">🌙</button>
+      <button id="savedBtn" class="btn-ghost">Saved Reports</button>
+      <button id="suggestBtn" class="btn-ghost">Suggest / Upload Data</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <h2>Small upgrades — bigger property value</h2>
+        <p>Get city-aware, prioritized home improvements with cost estimates and expected uplift. Try sample areas across major Indian cities.</p>
+        <div class="hero-cta">
+          <button onclick="document.getElementById('city').focus()" class="btn-primary">Analyze my home</button>
+          <button id="sampleBtn" class="btn-outline">Load sample</button>
+        </div>
+        <div class="quick-stats">
+          <div><strong id="lastSavedCount">0</strong> saved reports</div>
+          <div>Cities: <strong>5</strong></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-card">
+          <h3>How it works</h3>
+          <ol>
+            <li>Enter property details & area</li>
+            <li>Get prioritized, budget-aware upgrades</li>
+            <li>Save, download or print the plan</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-card" id="form-section">
+      <h3>Enter property details</h3>
+      <form id="property-form" class="form-grid" autocomplete="off">
+        <div class="field">
+          <label for="city">City</label>
+          <select id="city" required>
+            <option value="">Select city</option>
+            <option value="vijayawada">Vijayawada</option>
+            <option value="hyderabad">Hyderabad</option>
+            <option value="chennai">Chennai</option>
+            <option value="bengaluru">Bengaluru</option>
+            <option value="pune">Pune</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="place">Neighbourhood / Area</label>
+          <select id="place" required><option value="">Select area</option></select>
+        </div>
+
+        <div class="field">
+          <label for="type">Property Type</label>
+          <select id="type" required>
+            <option value="">Select</option>
+            <option value="1BHK">1BHK</option>
+            <option value="2BHK">2BHK</option>
+            <option value="3BHK">3BHK</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="area">Area (sqft)</label>
+          <input id="area" type="number" min="200" placeholder="e.g. 700" required />
+        </div>
+
+        <div class="field">
+          <label for="age">Age of property (years)</label>
+          <input id="age" type="number" min="0" value="4" required />
+        </div>
+
+        <div class="field">
+          <label for="budget">Budget for upgrades (₹)</label>
+          <input id="budget" type="number" min="500" placeholder="e.g. 30000" required />
+        </div>
+
+        <div class="field">
+          <label for="estRent">Estimated base monthly rent (preview)</label>
+          <input id="estRent" type="text" readonly placeholder="Select city & area to see rent" />
+        </div>
+
+        <div class="field full">
+          <label for="goal">Goal</label>
+          <select id="goal">
+            <option value="resale">Resale value</option>
+            <option value="rent">Rental income</option>
+            <option value="comfort">Comfort / aesthetics</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <button type="submit" class="btn-primary">Get Recommendations</button>
+        </div>
+
+      </form>
+      <div class="form-hint">
+        <label><input id="filterWithinBudget" type="checkbox" /> Show only suggestions within budget</label>
+        <label style="margin-left:16px">Max suggestions: <input id="maxSuggestions" type="number" min="1" max="8" value="5" style="width:70px" /></label>
+      </div>
+    </section>
+
+    <section class="card" id="recommendations">
+      <div class="recommendations-header">
+        <h3>Your Recommendations</h3>
+        <div class="rec-actions">
+          <button id="saveReport" class="btn-primary">Save Report</button>
+          <button id="printReport" class="btn-outline">Print</button>
+          <button id="downloadPdf" class="btn-outline">Download PDF</button>
+          <button id="downloadJson" class="btn-ghost">Download JSON</button>
+          <button id="downloadHtml" class="btn-ghost">Download HTML</button>
+        </div>
+      </div>
+
+      <div id="output" class="grid-output">
+        <div class="empty-state">
+          <p>No recommendations yet — fill the form to generate a plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card saved-section" id="savedReports" style="display:none">
+      <h3>Saved Reports</h3>
+      <div id="savedList"></div>
+      <div style="text-align:right;margin-top:12px">
+        <button id="closeSaved" class="btn-outline">Close</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Suggest / Upload Data Panel -->
+  <div id="suggestPanel" class="overlay" style="display:none">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="suggestTitle">
+      <div class="panel-header">
+        <h3 id="suggestTitle">Suggest / Upload Rent & Price Data</h3>
+        <button id="closeSuggest" class="btn-ghost">Close</button>
+      </div>
+
+      <div class="panel-body">
+        <p class="small">You can suggest a single area update or upload a CSV with rows: <code>city,neighbourhood,avgPricePerSqft,1BHK,2BHK</code></p>
+
+        <div class="card mini">
+          <h4>Single suggestion</h4>
+          <div class="form-grid" style="grid-template-columns:repeat(2,1fr);gap:8px">
+            <div class="field">
+              <label for="s_city">City</label>
+              <select id="s_city">
+                <option value="">Select</option>
+                <option value="vijayawada">Vijayawada</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="chennai">Chennai</option>
+                <option value="bengaluru">Bengaluru</option>
+                <option value="pune">Pune</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s_place">Neighbourhood</label>
+              <input id="s_place" placeholder="e.g. Benz Circle" />
+            </div>
+            <div class="field">
+              <label for="s_price">Avg price per sqft (₹)</label>
+              <input id="s_price" type="number" placeholder="e.g. 6200" />
+            </div>
+            <div class="field">
+              <label for="s_1bhk">1BHK avg rent (₹)</label>
+              <input id="s_1bhk" type="number" placeholder="e.g. 7000" />
+            </div>
+            <div class="field">
+              <label for="s_2bhk">2BHK avg rent (₹)</label>
+              <input id="s_2bhk" type="number" placeholder="e.g. 12000" />
+            </div>
+
+            <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end">
+              <button id="submitSuggest" class="btn-primary">Submit Suggestion</button>
+              <button id="applyAll" class="btn-outline">Apply All Pending</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mini" style="margin-top:12px">
+          <h4>Upload CSV</h4>
+          <p class="small">CSV header: <code>city,neighbourhood,avgPricePerSqft,1BHK,2BHK</code></p>
+          <input id="csvFile" type="file" accept=".csv" />
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+            <button id="uploadCsv" class="btn-primary">Upload & Parse</button>
+            <button id="clearPending" class="btn-ghost">Clear Pending</button>
+          </div>
+        </div>
+
+        <div class="card mini" style="margin-top:12px">
+          <h4>Pending suggestions</h4>
+          <div id="pendingList" style="max-height:320px;overflow:auto"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div>FEDF-PS22 • Demo • Sample data only</div>
+    <div>Made for hackathon</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
